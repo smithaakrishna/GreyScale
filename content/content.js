@@ -63,7 +63,7 @@ function renderPrerequisite() {
     renderPlate();
   };
 }
-function renderPlate() {
+gitfunction renderPlate() {
   const plate = PLATES[currentPlate];
   const imgURL = chrome.runtime.getURL(`assets/plates/${plate.image}`);
 
