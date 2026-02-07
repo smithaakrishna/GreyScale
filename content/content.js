@@ -1,3 +1,11 @@
+console.log("Ishihara content script loaded");
+
+chrome.runtime.onMessage.addListener((message) => {
+  if (message.type === "OPEN_ISHIHARA_MODAL") {
+    openTestModal();
+  }
+});
+
 import { PLATES } from "./plates.js";
 
 function findAttendTestButton() {
@@ -21,26 +29,28 @@ observer.observe(document.body, { childList: true, subtree: true });
 
 const iconURL = chrome.runtime.getURL("icons/icon128.png");
 
-function openTestModal() {
+async function openTestModal() {
   if (document.getElementById("ishihara-modal")) return;
 
-  const iconURL = chrome.runtime.getURL("icons/icon48.png");
+  const logo = document.getElementById("ishihara-logo");
+  logo.src = chrome.runtime.getURL("icons/icon128.png");
+
+  const htmlURL = chrome.runtime.getURL("content/modal.html");
+  const html = await fetch(htmlURL).then(res => res.text());
 
   const modal = document.createElement("div");
   modal.id = "ishihara-modal";
-  modal.innerHTML = `
-    <div class="ishihara-overlay">
-      <div class="ishihara-box">
-        <img src="${iconURL}" class="ishihara-logo" />
-        <h2>Ishihara Color Vision Test</h2>
-        <div id="ishihara-content"></div>
-      </div>
-    </div>
-  `;
+  modal.innerHTML = html;
 
   document.body.appendChild(modal);
+
+  document
+    .getElementById("ishihara-close")
+    .addEventListener("click", () => modal.remove());
+
   renderPrerequisite();
 }
+
 let userType = "Unsure";
 let currentPlate = 0;
 let answers = [];
@@ -63,7 +73,7 @@ function renderPrerequisite() {
     renderPlate();
   };
 }
-gitfunction renderPlate() {
+function renderPlate() {
   const plate = PLATES[currentPlate];
   const imgURL = chrome.runtime.getURL(`assets/plates/${plate.image}`);
 
