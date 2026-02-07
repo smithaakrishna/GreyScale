@@ -1,4 +1,6 @@
-console.log("Ishihara content script loaded");
+
+alert("Ishihara content script injected");
+
 
 chrome.runtime.onMessage.addListener((message) => {
   if (message.type === "OPEN_ISHIHARA_MODAL") {
@@ -6,7 +8,34 @@ chrome.runtime.onMessage.addListener((message) => {
   }
 });
 
-import { PLATES } from "./plates.js";
+const PLATES = [
+  {
+    id: 1,
+    image: "plate8.png",
+    correct: "8",
+    type: "red_green"
+  },
+  {
+    id: 2,
+    image: "plate29.png",
+    correct: "29",
+    type: "red_green"
+  },
+  {
+    id: 3,
+    image: "protan.png",
+    correct: "42",
+    type: "protan"
+  },
+  {
+    id: 4,
+    image: "deutan.png",
+    correct: "35",
+    type: "deutan"
+  }
+];
+
+
 
 function findAttendTestButton() {
   const buttons = document.querySelectorAll("button, a");
@@ -23,17 +52,15 @@ const observer = new MutationObserver(() => {
   }
 });
 
-observer.observe(document.body, { childList: true, subtree: true });
+//observer.observe(document.body, { childList: true, subtree: true });
 
 
 
-const iconURL = chrome.runtime.getURL("icons/icon128.png");
 
 async function openTestModal() {
+  
   if (document.getElementById("ishihara-modal")) return;
 
-  const logo = document.getElementById("ishihara-logo");
-  logo.src = chrome.runtime.getURL("icons/icon128.png");
 
   const htmlURL = chrome.runtime.getURL("content/modal.html");
   const html = await fetch(htmlURL).then(res => res.text());
@@ -44,11 +71,18 @@ async function openTestModal() {
 
   document.body.appendChild(modal);
 
+  const logo = document.getElementById("ishihara-logo");
+  if (logo) {
+    logo.src = chrome.runtime.getURL("icons/icon128.png");
+  }
+
   document
     .getElementById("ishihara-close")
     .addEventListener("click", () => modal.remove());
 
   renderPrerequisite();
+  
+ //alert("openTestModal executed");
 }
 
 let userType = "Unsure";
