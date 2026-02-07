@@ -1,31 +1,23 @@
 {
   "manifest_version": 3,
-  "name": "Colorblind Accessibility",
+  "name": "Ishihara Vision Test",
   "version": "1.0",
-  "description": "Enhance website color visibility for colorblind users.",
-  "permissions": ["storage", "activeTab", "scripting"],
-  "background": {
-    "service_worker": "background.js"
-  },
-  "action": {
-    "default_popup": "popup.html",
-    "default_title": "Colorblind Accessibility"
-  },
+  "description": "In-page Ishihara color vision test",
+  "permissions": ["scripting", "activeTab"],
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content.js"],
-      "run_at": "document_idle"
+      "js": ["content/content.js"],
+      "css": ["content/modal.css"]
     }
   ],
   "web_accessible_resources": [
-  {
-    "resources": ["filters/colorblind.svg"],
-    "matches": ["<all_urls>"]
-  }
-],
-
-  "icons": {
-    "128": "icons/icon128.png"
-  }
+    {
+      "resources": ["assets/plates/*","icons/*"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "icons":[
+    {"128": "icons/icon128.png"}
+  ]
 }

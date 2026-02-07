@@ -1,0 +1,26 @@
+.ishihara-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999999;
+}
+
+.ishihara-box {
+  background: #fff;
+  padding: 20px;
+  width: 320px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.ishihara-plate {
+  width: 200px;
+  margin: 10px 0;
+}
+.ishihara-logo {
+  width: 40px;
+  margin-bottom: 10px;
+}
