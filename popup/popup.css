@@ -1,0 +1,74 @@
+/* popup/popup.css */
+
+* {
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 12px;
+  width: 280px;
+  background: #ffffff;
+  color: #222;
+}
+
+/* Header */
+#huemate-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+#huemate-header img {
+  width: 28px;
+  height: 28px;
+}
+
+#huemate-header h1 {
+  font-size: 16px;
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Sliders section */
+.slider-group {
+  margin-bottom: 14px;
+}
+
+.slider-group label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.slider-group input[type="range"] {
+  width: 100%;
+}
+
+/* Button */
+button {
+  width: 100%;
+  padding: 10px;
+  background: #4f46e5; /* indigo */
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #4338ca;
+}
+
+/* Footer / status */
+#status {
+  margin-top: 10px;
+  font-size: 12px;
+  text-align: center;
+  color: #555;
+}

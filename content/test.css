@@ -1,0 +1,18 @@
+#huemate-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 999999;
+}
+
+#huemate-test {
+  background: #fff;
+  width: 320px;
+  margin: 10% auto;
+  padding: 16px;
+  border-radius: 10px;
+}
+.ishihara-plate {
+  width: 100%;
+}
+

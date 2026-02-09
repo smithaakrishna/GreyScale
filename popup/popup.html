@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div id="huemate-header">
+    <img src="../icons/icon128.png" />
+    <h1>HueMate</h1>
+  </div>
+
+  <div class="slider-group">
+    <label>
+      <span>Hue</span>
+      <span id="hue-val">0</span>
+    </label>
+    <input type="range" min="-180" max="180" value="0" id="hue-slider" />
+  </div>
+
+  <div class="slider-group">
+    <label>
+      <span>Saturation</span>
+      <span id="sat-val">100%</span>
+    </label>
+    <input type="range" min="0" max="200" value="100" id="sat-slider" />
+  </div>
+
+  <div class="slider-group">
+    <label>
+      <span>Brightness</span>
+      <span id="bri-val">100%</span>
+    </label>
+    <input type="range" min="50" max="150" value="100" id="bri-slider" />
+  </div>
+
+  <button id="take-test">Take Ishihara Test</button>
+
+  <div id="status"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

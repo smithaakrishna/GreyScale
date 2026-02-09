@@ -1,15 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "Ishihara Vision Test",
+  "name": "HeuMate",
   "version": "1.0",
-  "description": "Run an Ishihara color vision test on any webpage",
-
-  "icons": {
-    "128": "icons/icon128.png"
-  },
-
   "action": {
-    "default_title": "Take Ishihara Test"
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "128": "icons/icon128.png"
+    
+    }
   },
 
   "background": {
@@ -17,24 +15,18 @@
     "type": "module"
   },
 
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["content/content.js"],
-      "css": ["content/modal.css"]
-    }
-  ],
 
   "web_accessible_resources": [
     {
       "resources": [
-        "content/modal.html",
+        "content/test.html",
+        "content/test.css",
         "assets/plates/*",
-        "icons/*"
+        "assets/config.env"
       ],
       "matches": ["<all_urls>"]
     }
   ],
 
-  "permissions": ["activeTab", "scripting"]
+  "permissions": ["activeTab", "scripting","storage"]
 }

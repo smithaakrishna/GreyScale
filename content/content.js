@@ -1,151 +1,98 @@
+console.log("HueMate content script loaded");
 
-alert("Ishihara content script injected");
+/* =========================
+   MESSAGE HANDLING
+========================= */
 
+chrome.runtime.onMessage.addListener((msg) => {
+  if (msg.type === "OPEN_ISHIHARA_TEST") {
+    openTestOverlay();
+  }
 
-chrome.runtime.onMessage.addListener((message) => {
-  if (message.type === "OPEN_ISHIHARA_MODAL") {
-    openTestModal();
+  if (msg.type === "APPLY_MATRIX") {
+    applyColorMatrix(msg.matrix);
   }
 });
+
+/* =========================
+   TEST DATA
+========================= */
 
 const PLATES = [
-  {
-    id: 1,
-    image: "plate8.png",
-    correct: "8",
-    type: "red_green"
-  },
-  {
-    id: 2,
-    image: "plate29.png",
-    correct: "29",
-    type: "red_green"
-  },
-  {
-    id: 3,
-    image: "protan.png",
-    correct: "42",
-    type: "protan"
-  },
-  {
-    id: 4,
-    image: "deutan.png",
-    correct: "35",
-    type: "deutan"
-  }
+  { image: "plate8.png", correct: "8", type: "red_green" },
+  { image: "plate29.png", correct: "29", type: "red_green" },
+  { image: "protan.png", correct: "42", type: "protan" },
+  { image: "deutan.png", correct: "35", type: "deutan" }
 ];
 
-
-
-function findAttendTestButton() {
-  const buttons = document.querySelectorAll("button, a");
-  return [...buttons].find(btn =>
-    btn.innerText.toLowerCase().includes("attend test")
-  );
-}
-
-const observer = new MutationObserver(() => {
-  const btn = findAttendTestButton();
-  if (btn && !btn.dataset.ishiharaBound) {
-    btn.dataset.ishiharaBound = "true";
-    btn.addEventListener("click", openTestModal);
-  }
-});
-
-//observer.observe(document.body, { childList: true, subtree: true });
-
-
-
-
-async function openTestModal() {
-  
-  if (document.getElementById("ishihara-modal")) return;
-
-
-  const htmlURL = chrome.runtime.getURL("content/modal.html");
-  const html = await fetch(htmlURL).then(res => res.text());
-
-  const modal = document.createElement("div");
-  modal.id = "ishihara-modal";
-  modal.innerHTML = html;
-
-  document.body.appendChild(modal);
-
-  const logo = document.getElementById("ishihara-logo");
-  if (logo) {
-    logo.src = chrome.runtime.getURL("icons/icon128.png");
-  }
-
-  document
-    .getElementById("ishihara-close")
-    .addEventListener("click", () => modal.remove());
-
-  renderPrerequisite();
-  
- //alert("openTestModal executed");
-}
-
-let userType = "Unsure";
 let currentPlate = 0;
 let answers = [];
 
-function renderPrerequisite() {
-  document.getElementById("ishihara-content").innerHTML = `
-    <p>Do you know your color vision type?</p>
-    <select id="cvd-type">
-      <option>Unsure</option>
-      <option>Normal</option>
-      <option>Protanopia</option>
-      <option>Deuteranopia</option>
-      <option>Tritanopia</option>
-    </select>
-    <button id="start-test">Start Test</button>
-  `;
+/* =========================
+   OVERLAY INJECTION
+========================= */
 
-  document.getElementById("start-test").onclick = () => {
-    userType = document.getElementById("cvd-type").value;
-    renderPlate();
-  };
+async function openTestOverlay() {
+  if (document.getElementById("huemate-overlay")) return;
+
+  // Inject CSS
+  if (!document.getElementById("huemate-style")) {
+    const css = document.createElement("link");
+    css.id = "huemate-style";
+    css.rel = "stylesheet";
+    css.href = chrome.runtime.getURL("content/test.css");
+    document.head.appendChild(css);
+  }
+
+  // Inject HTML
+  const html = await fetch(
+    chrome.runtime.getURL("content/test.html")
+  ).then(res => res.text());
+
+  const wrapper = document.createElement("div");
+  wrapper.innerHTML = html;
+  document.body.appendChild(wrapper);
+
+  startTest();
 }
+
+/* =========================
+   TEST LOGIC
+========================= */
+
+function startTest() {
+  currentPlate = 0;
+  answers = [];
+  renderPlate();
+}
+
 function renderPlate() {
   const plate = PLATES[currentPlate];
   const imgURL = chrome.runtime.getURL(`assets/plates/${plate.image}`);
 
-  document.getElementById("ishihara-content").innerHTML = `
+  document.getElementById("huemate-test-content").innerHTML = `
     <p>What number do you see?</p>
-    <img src="${imgURL}" class="ishihara-plate"/>
-    <input id="plate-answer" type="text" />
+    <img src="${imgURL}" class="ishihara-plate" />
+    <input id="plate-answer" />
     <button id="next-plate">Next</button>
   `;
 
   document.getElementById("next-plate").onclick = () => {
     const answer = document.getElementById("plate-answer").value;
     answers.push({ plate, answer });
-    currentPlate++;
 
-    if (currentPlate < PLATES.length) {
-      renderPlate();
-    } else {
-      finishTest();
-    }
+    currentPlate++;
+    currentPlate < PLATES.length ? renderPlate() : finishTest();
   };
 }
 
 function finishTest() {
   let score = 0;
-  const errors = {
-    red_green: 0,
-    protan: 0,
-    deutan: 0,
-    tritan: 0
-  };
+  const errors = { red_green: 0, protan: 0, deutan: 0, tritan: 0 };
 
   answers.forEach(({ plate, answer }) => {
-    if (answer === plate.correct) {
-      score++;
-    } else {
-      errors[plate.type]++;
-    }
+    if (answer === plate.correct) score++;
+    else errors[plate.type]++;
   });
 
   const accuracy = score / PLATES.length;
@@ -155,27 +102,38 @@ function finishTest() {
   if (accuracy < 0.6) severity = "moderate";
   if (accuracy < 0.3) severity = "severe";
 
-  const inferredType =
-    userType !== "Unsure"
-      ? userType
-      : Object.keys(errors).reduce((a, b) =>
-          errors[a] > errors[b] ? a : b
-        );
+  const inferredType = Object.keys(errors)
+    .reduce((a, b) => (errors[a] > errors[b] ? a : b));
 
   const result = {
     score,
     max: PLATES.length,
     accuracy,
     severity,
-    type: inferredType,
-    errors
+    type: inferredType
   };
 
   showResults(result);
+
+  // Send to background (Gemini)
+  chrome.runtime.sendMessage({
+    type: "ISHIHARA_RESULT",
+    payload: result
+  });
+
+  // Send to popup
+  chrome.runtime.sendMessage({
+    type: "ISHIHARA_RESULT_POPUP",
+    payload: result
+  });
 }
 
+/* =========================
+   RESULTS UI
+========================= */
+
 function showResults(result) {
-  document.getElementById("ishihara-content").innerHTML = `
+  document.getElementById("huemate-test-content").innerHTML = `
     <h3>Test Completed</h3>
     <p>Score: ${result.score}/${result.max}</p>
     <p>Severity: ${result.severity}</p>
@@ -184,11 +142,29 @@ function showResults(result) {
   `;
 
   document.getElementById("close-test").onclick = () => {
-    document.getElementById("ishihara-modal").remove();
+    document.getElementById("huemate-overlay").remove();
   };
-
-  // 👉 SEND TO GEMINI HERE
-  console.log("SEND TO GEMINI:", result);
 }
 
+/* =========================
+   GLOBAL COLOR FILTER
+========================= */
 
+function applyColorMatrix(matrix) {
+  let svg = document.getElementById("huemate-filter");
+  if (!svg) {
+    svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); // Use createElementNS for SVG
+    svg.id = "huemate-filter";
+    svg.style.display = "none";
+    svg.innerHTML = `
+      <defs>
+        <filter id="huemate">
+          <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"></feColorMatrix>
+        </filter>
+      </defs>
+    `;
+    document.body.appendChild(svg);
+    document.documentElement.style.filter = "url(#huemate)";
+  }
+  svg.querySelector("feColorMatrix").setAttribute("values", matrix.join(" "));
+}
